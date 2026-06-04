@@ -1,0 +1,31 @@
+name: Build Desktop App
+on: [push]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          
+      - name: Instalar dependências
+        run: npm install
+        
+      - name: Build do React (Vite)
+        run: npm run build
+        
+      - name: Certificar Electron e Electron-Builder
+        run: npm install electron electron-builder --save-dev
+        
+      - name: Build do Executável do Windows
+        run: npx electron-builder -w
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          
+      - name: Upload do Executável
+        uses: actions/upload-artifact@v4
+        with:
+          name: Agenda-Pessoal-App
+          path: release/*.exe
